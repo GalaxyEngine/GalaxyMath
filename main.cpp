@@ -1374,6 +1374,15 @@ VTEST(FEATURES)
             REQUIRE(SameRotation(Quat::RotateTowards(Quat(), target, 30.f), Quat::AngleAxis(30.f, Vec3f::Up())));
             REQUIRE(Quat::RotateTowards(Quat(), target, 100.f) == target);
             REQUIRE(Quat::RotateTowards(target, target, 0.f) == target);
+            REQUIRE(Quat::RotateTowards(Quat(), target, 0.f) == Quat());
+
+            bool same = true;
+            for (int i = 1; i < 360; i++)
+            {
+                const Quat q = Quat::AngleAxis((float)i, Vec3f(1, 2, -1));
+                same = same && Quat::RotateTowards(q, q, 0.f) == q && SameRotation(Quat::RotateTowards(q, q, 10.f), q);
+            }
+            REQUIRE(same);
         }
     }
     NAMESPACE(Matrix)

@@ -167,7 +167,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        msystem: [ mingw64 ]
+        msystem: [ ucrt64 ]
         os: [ windows-latest ]
         arch: [ x86_64 ]
         mode: [ debug, release ]
@@ -192,7 +192,7 @@ jobs:
       - uses: msys2/setup-msys2@v2
         with:
           msystem: ${{ matrix.msystem }}
-          install: base-devel git unzip p7zip mingw-w64-${{ matrix.arch }}-toolchain mingw-w64-${{ matrix.arch }}-xmake
+          install: base-devel git unzip p7zip mingw-w64-ucrt-${{ matrix.arch }}-toolchain mingw-w64-ucrt-${{ matrix.arch }}-xmake
           update: true
 
       - name: Set xmake env
@@ -210,10 +210,10 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ env.XMAKE_GLOBALDIR }}/.xmake/packages
-          key: MinGW-${{ matrix.arch }}-${{ matrix.mode }}-${{ steps.dep_hash.outputs.hash }}-W${{ steps.cache_key.outputs.key }}
+          key: MinGW-${{ matrix.msystem }}-${{ matrix.arch }}-${{ matrix.mode }}-${{ steps.dep_hash.outputs.hash }}-W${{ steps.cache_key.outputs.key }}
 
       - name: Configure xmake and install dependencies
-        run: xmake config --arch=${{ matrix.arch }} --mode=${{ matrix.mode }} --ccache=n --yes
+        run: xmake config --plat=mingw --mingw=$MINGW_PREFIX --arch=${{ matrix.arch }} --mode=${{ matrix.mode }} --ccache=n --yes
 
       - name: Save cached xmake dependencies
         if: ${{ !steps.restore-depcache.outputs.cache-hit }}

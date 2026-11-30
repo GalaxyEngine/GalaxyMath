@@ -152,6 +152,9 @@ namespace GALAXY::Math
 
     inline Quat Quat::RotateTowards(const Quat& from, const Quat& to, float maxAngle)
     {
+        if (maxAngle <= 0.f)
+            return from;
+
         const float angle = from.Angle(to);
         return angle > maxAngle ? SLerp(from, to, maxAngle / angle).Normalized() : to;
     }
