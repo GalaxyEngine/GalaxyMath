@@ -134,7 +134,7 @@
 { \
     try \
     { \
-        if ([&](){auto r = result - expectation; if(r<0) r = -r; return r > precision;}()) \
+        if ([&](){auto r = result - expectation; if(r<0) r = -r; return !(r <= precision);}()) \
         { \
             throw std::runtime_error(std::string("Test failed: ") + #result + std::string(" expected ") + std::to_string(expectation) + std::string(", but got ") + std::to_string(result)); \
         } \

@@ -15,10 +15,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        arch: [x64]
-        mode: [debug, release]
-        kind: [binary]
+        os: [ ubuntu-latest ]
+        arch: [ x64 ]
+        mode: [ debug, release ]
+        kind: [ binary ]
 
     runs-on: ${{ matrix.os }}
     if: ${{ !contains(github.event.head_commit.message, 'ci skip') }}
@@ -80,9 +80,18 @@ jobs:
       # Build
       - name: Build
         run: xmake -v --yes
-        
+
       - name: Test
         run: xmake run
+
+      - name: Test with sanitizers
+        if: ${{ matrix.mode == 'debug' }}
+        env:
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          xmake config --arch=${{ matrix.arch }} --mode=debug --policies=build.sanitizer.address,build.sanitizer.undefined --ccache=n --yes
+          xmake -r -v --yes
+          xmake run
 
   # -----------------------------------------------------------------------------
   # Windows (MSVC) Build
@@ -92,10 +101,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest]
-        arch: [x64]
-        mode: [debug, release]
-        kind: [binary]
+        os: [ windows-latest ]
+        arch: [ x64 ]
+        mode: [ debug, release ]
+        kind: [ binary ]
 
     runs-on: ${{ matrix.os }}
     if: ${{ !contains(github.event.head_commit.message, 'ci skip') }}
@@ -146,7 +155,7 @@ jobs:
 
       - name: Build
         run: xmake -v --yes
-        
+
       - name: Test
         run: xmake run
 
@@ -158,11 +167,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        msystem: [mingw64]
-        os: [windows-latest]
-        arch: [x86_64]
-        mode: [debug, release]
-        kind: [binary]
+        msystem: [ mingw64 ]
+        os: [ windows-latest ]
+        arch: [ x86_64 ]
+        mode: [ debug, release ]
+        kind: [ binary ]
 
     runs-on: ${{ matrix.os }}
     if: ${{ !contains(github.event.head_commit.message, 'ci skip') }}
@@ -215,7 +224,7 @@ jobs:
 
       - name: Build
         run: xmake -v --yes
-        
+
       - name: Test
         run: xmake run
 
@@ -227,10 +236,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest]
-        arch: [x86_64]
-        mode: [debug, release]
-        kind: [binary]
+        os: [ macos-latest ]
+        arch: [ x86_64 ]
+        mode: [ debug, release ]
+        kind: [ binary ]
 
     runs-on: ${{ matrix.os }}
     if: ${{ !contains(github.event.head_commit.message, 'ci skip') }}
@@ -278,6 +287,6 @@ jobs:
 
       - name: Build
         run: xmake -v --yes
-        
+
       - name: Test
         run: xmake run
